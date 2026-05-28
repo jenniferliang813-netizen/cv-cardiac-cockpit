@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>心血管生理測驗_麻訓（附詳解＋投影片對照）</title>
+  <style>
+    :root {
+      --brown:   #8B6914;
+      --dark:    #2C1A0A;
+      --cream:   #F5F0E8;
+      --olive:   #6B7C4A;
+      --ochre:   #A0522D;
+      --card-bg: #FFFFFF;
+      --border:  #D4C5A9;
+      --text:    #2C1A0A;
+      --muted:   #6B6B6B;
+      --correct: #2d6a2d;
+      --correct-bg: #e8f5e8;
+      --wrong:   #8b2020;
+      --wrong-bg: #fce8e8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Microsoft JhengHei', 'Noto Sans TC', sans-serif;
+      background: var(--cream);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* HEADER */
+    header {
+      background: var(--dark);
+      color: #F5F0E8;
+      padding: 1.5rem 2rem 1.2rem;
+      position: sticky; top: 0; z-index: 100;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    }
+    .hd-row { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+    .hd-badge { background: var(--brown); border-radius: 50%; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; flex-shrink:0; }
+    .hd-title { font-size: 1.2rem; font-weight: 700; }
+    .hd-sub   { font-size: 0.78rem; color: #C8B89A; margin-top: 0.2rem; }
+    .hd-score { margin-left: auto; text-align: right; }
+    .score-num { font-size: 1.8rem; font-weight: 700; color: var(--brown); }
+    .score-lbl { font-size: 0.7rem; color: #C8B89A; }
+    .progress-bar-outer { height: 4px; background: #3a2510; margin-top: 0.8rem; border-radius: 2px; }
+    .progress-bar-inner { height: 4px; background: var(--olive); border-radius: 2px; transition: width 0.4s ease; width: 0%; }
+
+    /* CONTAINER */
+    .quiz-container {
+      max-width: 860px;
+      margin: 2rem auto;
+      padding: 0 1.5rem 3rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    /* QUESTION CARD */
+    .q-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(44,26,10,0.07);
+    }
+    .q-card.answered { border-color: var(--olive); }
+
+    .q-header {
+      background: var(--dark);
+      color: #F5F0E8;
+      padding: 0.65rem 1.1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+    .q-num {
+      background: var(--brown);
+      border-radius: 6px;
+      padding: 0.15rem 0.5rem;
+      font-size: 0.8rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .q-header-text { font-size: 0.82rem; opacity: 0.8; flex: 1; }
+    .slide-badge {
+      background: #3a2510;
+      color: #C8B89A;
+      border-radius: 20px;
+      padding: 0.15rem 0.65rem;
+      font-size: 0.7rem;
+      white-space: nowrap;
+    }
+    .slide-badge .pin { margin-right: 0.25rem; }
+
+    .q-body { padding: 1.1rem 1.2rem 1rem; }
+
+    .q-text {
+      font-size: 0.97rem;
+      font-weight: 600;
+      line-height: 1.6;
+      margin-bottom: 1rem;
+      color: var(--text);
+    }
+
+    /* OPTIONS */
+    .options { display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 0.9rem; }
+    .option {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.7rem;
+      padding: 0.65rem 0.9rem;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      line-height: 1.5;
+      transition: all 0.15s;
+      background: #faf7f0;
+    }
+    .option:hover:not(.locked) { background: #f0e8d8; border-color: var(--brown); }
+    .option.selected { background: #e8dccc; border-color: var(--brown); }
+    .option.correct-ans { background: var(--correct-bg); border-color: var(--correct); color: var(--correct); font-weight: 600; }
+    .option.wrong-ans   { background: var(--wrong-bg);   border-color: var(--wrong);   color: var(--wrong); }
+    .option.locked { cursor: default; }
+    .opt-letter {
+      background: var(--border);
+      color: var(--text);
+      border-radius: 4px;
+      width: 24px; height: 24px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.78rem; font-weight: 700;
+      flex-shrink: 0;
+    }
+    .option.correct-ans .opt-letter { background: var(--correct); color: white; }
+    .option.wrong-ans   .opt-letter { background: var(--wrong);   color: white; }
+    .option.selected .opt-letter { background: var(--brown); color: white; }
+    .opt-text { flex: 1; }
+
+    /* HINT */
+    .hint-row {
+      font-size: 0.78rem;
+      color: var(--muted);
+      background: #f5ede0;
+      border-left: 3px solid var(--brown);
+      border-radius: 0 6px 6px 0;
+      padding: 0.45rem 0.75rem;
+      margin-bottom: 0.9rem;
+      display: flex; gap: 0.4rem;
+    }
+
+    /* CHECK BUTTON */
+    .check-btn {
+      background: var(--dark);
+      color: #F5F0E8;
+      border: none;
+      border-radius: 8px;
+      padding: 0.55rem 1.2rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .check-btn:hover { background: var(--brown); }
+    .check-btn:disabled { background: #999; cursor: default; }
+
+    /* EXPLANATION */
+    .explanation {
+      display: none;
+      background: #f5ede0;
+      border-top: 1px solid var(--border);
+      padding: 1rem 1.2rem;
+      margin: 0.9rem -1.2rem -1rem;
+    }
+    .explanation.show { display: block; }
+    .exp-header { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem; }
+    .exp-title { font-size: 0.78rem; font-weight: 700; color: var(--brown); text-transform: uppercase; letter-spacing: 0.05em; }
+    .exp-text { font-size: 0.88rem; line-height: 1.6; color: var(--text); margin-bottom: 0.6rem; }
+    .slide-ref {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: var(--dark);
+      color: #F5F0E8;
+      border-radius: 20px;
+      padding: 0.25rem 0.8rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      margin-top: 0.1rem;
+    }
+
+    /* RESULT BANNER */
+    .result-banner {
+      display: none;
+      background: var(--dark);
+      color: #F5F0E8;
+      border-radius: 14px;
+      padding: 2rem;
+      text-align: center;
+    }
+    .result-banner.show { display: block; }
+    .result-score { font-size: 3rem; font-weight: 700; color: var(--brown); }
+    .result-msg  { font-size: 1.1rem; margin-top: 0.5rem; }
+    .result-sub  { font-size: 0.85rem; color: #C8B89A; margin-top: 0.4rem; }
+    .restart-btn {
+      margin-top: 1.5rem;
+      background: var(--brown);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 0.7rem 2rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    /* SUBMIT ALL */
+    .submit-all-bar {
+      text-align: center;
+      padding: 1rem 0;
+    }
+    .submit-all-btn {
+      background: var(--olive);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      padding: 0.75rem 2.5rem;
+      font-size: 0.95rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .submit-all-btn:hover { background: var(--ochre); }
+
+    footer {
+      text-align: center;
+      padding: 1rem;
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="hd-row">
+    <div class="hd-badge">✏</div>
+    <div>
+      <div class="hd-title">心血管生理測驗_麻訓</div>
+      <div class="hd-sub">麻醉護理訓練班 · 共 26 題 · 含詳解＋投影片頁碼對照</div>
+    </div>
+    <div class="hd-score">
+      <div class="score-num" id="score-display">0 / 26</div>
+      <div class="score-lbl">已答對題數</div>
+    </div>
+  </div>
+  <div class="progress-bar-outer">
+    <div class="progress-bar-inner" id="progress-bar"></div>
+  </div>
+</header>
+
+<div class="quiz-container" id="quiz">
+
+  <!-- Q1 -->
+  <div class="q-card" id="q1">
+    <div class="q-header">
+      <span class="q-num">01</span>
+      <span class="q-header-text">傳導系統</span>
+      <span class="slide-badge"><span class="pin">📍</span>投影片 第 9–10 頁</span>
+    </div>
+    <div class="q-body">
+      <div class="q-text">根據心臟傳導系統的正常生理路徑，電訊號傳遞的正確順序為何？</div>
+      <div class="options" id="q1-opts">
+        <div class="option" onclick="selectOpt(1,0)"><span class="opt-letter">A</span><span class="opt-text">竇房結 → 房室結 → 希氏束 → 浦金纖維</span></div>
+        <div class="option" onclick="selectOpt(1,1)"><span class="opt-letter">B</span><span class="opt-text">房室結 → 竇房結 → 希氏束 → 浦金纖維</span></div>
+        <div class="option" onclick="selectOpt(1,2)"><span class="opt-letter">C</span><span class="opt-text">竇房結 → 希氏束 → 房室結 → 浦金纖維</span></div>
+        <div class="option" onclick="selectOpt(1,3)"><span class="opt-letter">D</span><span class="opt-text">房室結 → 希氏束 → 浦金纖維 → 竇房結</span></div>
+      </div>
+      <div class="hint-row">💡 回想電訊號從右心房上方開始並向下延伸至心室的過程。</div>
+      <button class="check-btn" id="q1-btn" onclick="checkAnswer(1,0)">確認答案</button>
+      <div class="explanation" id="q1-exp">
+        <div class="exp-title">✅ 詳解</div>
+        <div class="exp-text">電訊號從心房頂部的竇房結（Sinoatrial node）起始，向下傳至房室結（AV node）稍作延遲，再沿希氏束（Bundle of His）→ 左右束支 → 浦金纖維（Purkinje fibers）到達心室末梢使心肌收縮。</div>
+        <div class="slide-ref">📍 可在投影片第 9–10 頁找到答案</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q2 -->
+  <div class="q-card" id="q2">
+    <div class="q-header">
+      <span class="q-num">02</span>
+      <span class="q-header-text">心臟聽診・心音</span>
+      <span class="slide-badge"><span class="pin">📍</span>投影片 第 5 頁</span>
+    </div>
+    <div class="q-body">
+      <div class="q-text">在心跳週期中，第一心音（S₁）主要是由下列哪一項動作所產生的？</div>
+      <div class="options" id="q2-opts">
+        <div class="option" onclick="selectOpt(2,0)"><span class="opt-letter">A</span><span class="opt-text">房室瓣（二尖瓣與三尖瓣）關閉</span></div>
+        <div class="option" onclick="selectOpt(2,1)"><span class="opt-letter">B</span><span class="opt-text">半月瓣（主動脈瓣與肺動脈瓣）關閉</span></div>
+        <div class="option" onclick="selectOpt(2,2)"><span class="opt-letter">C</span><span class="opt-text">房室瓣（二尖瓣與三尖瓣）開啟</span></div>
+        <div class="option" onclick="selectOpt(2,3)"><span class="opt-letter">D</span><span class="opt-text">心室射血進入主動脈</span></div>
+      </div>
+      <div class="hint-row">💡 考慮心室收縮初期為了防止回流而發生的結構變化。</div>
+      <button class="check-btn" id="q2-btn" onclick="checkAnswer(2,0)">確認答案</button>
+      <div class="explanation" id="q2-exp">
+        <div class="exp-title">✅ 詳解</div>
+        <div class="exp-text">心室開始收縮時壓力上升，迫使房室瓣（二尖瓣＋三尖瓣）關閉以防止血液回流，進而產生「盧」聲即 S₁。S₂ 則是半月瓣關閉產生的「波」聲。</div>
+        <div class="slide-ref">📍 可在投影片第 5 頁找到答案</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q3 -->
+  <div class="q-card" id="q3">
+    <div class="q-header">
+      <span class="q-num">03</span>
+      <span class="q-header-text">心輸出量 CO</span>
+      <span class="slide-badge"><span class="pin">📍</span>投影片 第 14 頁</span>
+    </div>
+    <div class="q-body">
+      <div class="q-text">心輸出量（Cardiac Output, CO）的計算公式為何？</div>
+      <div class="options" id="q3-opts">
+        <div class="option" onclick="selectOpt(3,0)"><span class="opt-letter">A</span><span class="opt-text">CO = HR × SV</span></div>
+        <div class="option" onclick="selectOpt(3,1)"><span class="opt-letter">B</span><span class="opt-text">CO = MAP ÷ SVR</span></div>
+        <div class="option" onclick="selectOpt(3,2)"><span class="opt-letter">C</span><span class="opt-text">CO = SBP − DBP</span></div>
+        <div class="option" onclick="selectOpt(3,3)"><span class="opt-letter">D</span><span class="opt-text">CO = SV ÷ EDV</span></div>
+      </div>
+      <div class="hint-row">💡 思考流量是由單次量與頻率共同決定的。</div>
+      <button class="check-btn" id="q3-btn" onclick="checkAnswer(3,0)">確認答案</button>
+      <div class="explanation" id="q3-exp">
+        <div class="exp-title">✅ 詳解</div>
+        <div class="exp-text">CO = HR（心率，次/分）× SV（每搏輸出量，mL）。正常成人 CO ≈ 5 L/min（HR 70 × SV 70 mL）。每搏輸出量受前負荷、後負荷、心肌收縮力三要素影響。</div>
+        <div class="slide-ref">📍 可在投影片第 14 頁找到答案</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q4 -->
+  <div class="q-card" id="q4">
+    <div class="q-header">
+      <span class="q-num">04</span>
+      <span class="q-header-text">Frank-Starling 法則</span>
+      <span class="slide-badge"><span class="pin">📍</span>投影片 第 16 頁</span>
+    </div>
+    <div class="q-body">
+      <div class="q-text">根據 Frank-Starling 法則，當左心室舒張末期容積（EDV）在生理範圍內增加時，會導致下列何種變化？</div>
+      <div class="options" id="q4-opts">
+        <div class="option" onclick="selectOpt(4,0)"><span class="opt-letter">A</span><span class="opt-text">心肌纖維拉長，收縮力增加，進而增加每搏輸出量（SV）</span></div>
+        <div class="option" onclick="selectOpt(4,1)"><span class="opt-letter">B</span><span class="opt-text">心率自動下降以維持血壓穩定</span></div>
+        <div class="option" onclick="selectOpt(4,2)"><span class="opt-letter">C</span><span class="opt-text">後負荷隨之下降，使心臟更易射血</span></div>
+        <div class="option" onclick="selectOpt(4,3)"><span class="opt-letter">D</span><span class="opt-text">收縮力因為過度拉扯而立即轉為衰竭</span></div>
+      </div>
+      <div class="hint-row">💡 這與心肌細胞的「長度-張力」關係有關。</div>
+      <button class="check-btn" id="q4-btn" onclick="checkAnswer(4,0)">確認答案</button>
+      <div class="explanation" id="q4-exp">
+        <div class="exp-title">✅ 詳解</div>
+        <div class="exp-text">Frank-Starling 機轉：心肌纖維被動拉長增加了肌動蛋白（Actin）與肌球蛋白（Myosin）的重疊交互作用，使 Ca²⁺ 敏感性提升，從而產生更強的收縮力和更大的 SV。注意：超過生理極限後拉力過大會使收縮力下降（心衰竭）。</div>
+        <div class="slide-ref">📍 可在投影片第 16 頁找到答案</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q5 -->
+  <div class="q-card" id="q5">
+    <div class="q-header">
+      <span class="q-num">05</span>
+      <span class="q-header-text">動作電位 Phase 0</span>
+      <span class="slide-badge"><span class="pin">📍</span>投影片 第 11 頁</span>
+    </div>
+    <div class="q-body">
+      <div class="q-text">心臟快反應動作電位（如心室肌）的第 0 期（Phase 0）主要是由哪種離子流所主導？</div>
+      <div class="options" id="q5-opts">
+        <div class="option" onclick="selectOpt(5,0)"><span class="opt-letter">A</span><span class="opt-text">Na⁺ 快速內流</span></div>
+        <div class="option" onclick="selectOpt(5,1)"><span class="opt-letter">B</span><span class="opt-text">Ca²⁺ 緩慢內流</span></div>
+        <div class="option" onclick="selectOpt(5,2)"><span class="opt-letter">C</span><span class="opt-text">K⁺ 快速外流</span></div>
+        <div class="option" onclick="selectOpt(5,3)"><span class="opt-letter">D</span><span class="opt-text">Cl⁻ 內流</span></div>
+      </div>
+      <div class="hint-row">💡 考慮這是一個極速發生且對應心電圖 QRS 波的過程。</div>
+      <button class="check-btn" id="q5-btn" onclick="checkAnswer(5,0)">確認答案</button>
+      <div class="explanation" id="q5-exp">
+        <div class="exp-title">✅ 詳解</div>
+        <div class="exp-text">Phase 0（去極化期）：快速電壓閘控 Na⁺ 通道（Fast Na⁺ channel）開啟，大量 Na⁺ 湧入，使膜電位從 −90 mV 迅速上升至 +20 mV。此為「快反應」，對應心電圖 QRS 波。竇房結的「慢反應」則以 Ca²⁺ 內流為主。</div>
+        <div class="slide-ref">📍 可在投影片第 11 頁找到答案</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q6 -->
+  <div class="q-card" id="q6">
+    <div class="q-header">
+      <span class="q-num">06</span>
+      <span class="q-header-text">PV Loop · 等容收縮期</span>
+      <span class="slide-badge"><span class="pin">📍</span>投影片 第 6 頁</span>
+    </div>
+    <div class="q-body">
+      <div class="q-text">在左心室壓力-容積環（PV Loop）中，哪一個階段代表「等容收縮期」？</div>
+      <div class="options" id="q6-opts">
+        <div class="option" onclick="selectOpt(6,0)"><span class="opt-letter">A</span><span class="opt-text">二尖瓣關閉到主動脈瓣開啟之間，容積不變但壓力快速上升的垂直線</span></div>
+        <div class="option" onclick="selectOpt(6,1)"><span class="opt-letter">B</span><span class="opt-text">主動脈瓣開啟到關閉之間，容積減少的曲線</span></div>
+        <div class="option" onclick="selectOpt(6,2)"><span class="opt-letter">C</span><span class="opt-text">二尖瓣開啟到關閉之間，容積增加的底線</span></div>
+        <div class="option" onclick="selectOpt(6,3)"><span class="opt-letter">D</span><span class="opt-text">主動脈瓣關閉到二尖瓣開啟之間，壓力下降的垂直線</span></div>
+      </div>
+      <div class="hint-row">💡 回想心室開始用力但血液尚未噴出的瞬間。</div>
+      <button class="check-btn" id="q6-btn" onclick="checkAnswer(6,0)">確認答案</button>
+      <div class="explanation" id="q6-exp">
+        <div class="exp-title">✅ 詳解</div>
+        <div class="exp-text">等容收縮期（Isovolumetric Contraction）：二尖瓣已關閉、主動脈瓣尚未開啟，心室所有瓣膜均關閉。心室收縮使壓力急速上升，但無血液進出，故容積維持恆定（PV Loop 上呈一垂直線向上）。當壓力超過主動脈舒張壓後，主動脈瓣開啟，進入射血期。</div>
+        <div class="slide-ref">📍 可在投影片第 6 頁找到答案</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q7 -->
+  <div class="q-card" id="q7">
+    <div class="q-header">
+      <span class="q-num">07</span>
+      <span class="q-header-text">自律神經調控</span>
+      <span class="slide-badge"><span class="pin">📍</span>投影片 第 12 頁</span>
+    </div>
+    <div class="q-body">
+      <div class="q-text">交感神經刺激對心臟的主要影響「不包括」下列何者？</div>
+      <div class="options" id="q7-opts">
+        <div class="option" onclick="selectOpt(7,0)"><span class="opt-letter">A</span><span class="opt-text">減慢房室結（AV node）的傳導速度</span></div>
+        <div class="option" onclick="selectOpt(7,1)"><span class="opt-letter">B</span><span class="opt-text">增加心肌收縮力（Inotropy）</span></div>
+        <div class="option" onclick="selectOpt(7,2)"><span class="opt-letter">C</span><span class="opt-text">加快心率（Chronotropy）</span></div>
+        <div class="option" onclick="selectOpt(7,3)"><span class="opt-letter">D</span><span class="opt-text">促進心肌舒張速度（Lusitropy）</span></div>
+      </div>
+      <div class="hint-row">💡 區分「戰或逃」反應與「休息與消化」反應對電傳導系統的影響。</div>
+      <button class="check-btn" id="q7-btn" onclick="checkAnswer(7,0)">確認答案</button>
+      <div class="explanation" id="q7-exp">
+        <div class="exp-title">✅ 詳解</div>
+        <div class="exp-text">交感神經會「加快」AV node 傳導速度（Dromotropy ↑）；「減慢」傳導是副交感（迷走）神經的作用。交感的五大心臟效應：心率↑（Chronotropy）、收縮力↑（Inotropy）、傳導速度↑（Dromotropy）、舒張速度↑（Lusitropy）、自律性↑（Bathmotropy）。</div>
+        <div class="slide-ref">📍 可在投影片第 12 頁找到答案</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q8 -->
+  <div class="q-card" id="q8">
+    <div class="q-header">
+      <span class="q-num">08</span>
+      <span class="q-header-text">血壓 · SVR · 休克</span>
+      <span class="slide-badge"><span class="pin">📍</span>投影片 第 15 頁</span>
+    </div>
+    <div class="q-body">
+      <div class="q-text">臨床上使用歐姆定律類比血壓，當病人出現低血壓且 SVR（周邊血管阻力）偏低時，最可能的情境為何？</div>
+      <div class="options" id="q8-opts">
+        <div class="option" onclick="selectOpt(8,0)"><span class="opt-letter">A</span><span class="opt-text">敗血症（Sepsis）或麻醉誘導後的血管擴張</span></div>
+        <div class="option" onclick="selectOpt(8,1)"><span class="opt-letter">B</span><span class="opt-text">急性失血導致的血容量不足</span></div>
+        <div class="option" onclick="selectOpt(8,2)"><span class="opt-letter">C</span><span class="opt-text">主動脈瓣狹窄（AS）</span></div>
+        <div class="option" onclick="selectOpt(8,3)"><span class="opt-letter">D</span><span class="opt-text">嚴重脫水</span></div>
+      </div>
+      <div class="hint-row">💡 思考哪種狀況會讓血管壁的張力大幅放鬆。</div>
+      <button class="check-btn" id="q8-btn" onclick="checkAnswer(8,0)">確認答案</button>
+      <div class="explanation" id="q8-exp">
+        <div class="exp-title">✅ 詳解</div>
+        <div class="exp-text">MAP = CO × SVR。低血壓 + 低 SVR = 分佈性休克（Distributive shock）。敗血症釋放炎症介質使血管平滑肌鬆弛；全身麻醉誘導（尤其 Propofol、吸入麻醉藥）亦可顯著降低 SVR。急性失血是低容積性休克（SVR 反射性↑）。</div>
+        <div class="slide-ref">📍 可在投影片第 15 頁找到答案</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q9 -->
+  <div class="q-card" id="q9">
+    <div class="q-header">
+      <span class="q-num">09</span>
+      <span class="q-header-text">Bainbridge 反射</span>
+      <span class="slide-badge"><span class="pin">📍</span>投影片 第 20 頁</span>
+    </div>
+    <div class="q-body">
+      <div class="q-text">有關 Bainbridge 反射（Bainbridge reflex）的敘述，下列何者正確？</div>
+      <div class="options" id="q9-opts">
+        <div class="option" onclick="selectOpt(9,0)"><span class="opt-letter">A</span><span class="opt-text">右心房伸張受器感受到回流量增加，透過抑制副交感神經使心率加快</span></div>
+        <div class="option" onclick="selectOpt(9,1)"><span class="opt-letter">B</span><span class="opt-text">當主動脈壓力升高時，反射性降低心率以保護心臟</span></div>
+        <div class="option" onclick="selectOpt(9,2)"><span class="opt-letter">C</span><span class="opt-text">主要由左心室壁的 C 纖維傳導，造成血壓低與心跳慢</span></div>
+        <div class="option" onclick="selectOpt(9,3)"><span class="opt-letter">D</span><span class="opt-text">當 PaO₂ 降低時觸發的呼吸增強反應</span></div>
+      </div>
+      <div class="hint-row">💡 聯想輸液過快時可能產生的短暫心搏過速現象。</div>
+      <button class="check-btn" id="q9-btn" onclick="checkAnswer(9,0)">確認答案</button>
+      <div class="explanation" id="q9-exp">
+        <div class="exp-title">✅ 詳解</div>
+        <div class="exp-text">Bainbridge 反射：右心房及腔靜脈伸張受器受到靜脈回流增加的刺激，傳入信號抑制迷走神經，使心率加快（Tachycardia），以幫助「消化」大量回流的血液。臨床上快速輸液時可觀察到。注意與壓力感受器反射（Baroreceptor reflex）的方向相反。</div>
+        <div class="slide-ref">📍 可在投影片第 20 頁找到答案</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q10 -->
+  <div class="q-card" id="q10">
+    <div class="q-header">
+      <span class="q-num">10</span>
+      <span class="q-header-text">後負荷 · Laplace 定律</span>
+      <span class="slide-badge"><span class="pin">📍</span>投影片 第 19 頁</span>
+    </div>
+    <div class="q-body">
+      <div class="q-text">在麻醉生理中，關於 Laplace 定律對後負荷（Afterload）的描述，下列公式關係何者正確？</div>
+      <div class="options" id="q10-opts">
+        <div class="option" onclick="selectOpt(10,0)"><span class="opt-letter">A</span><span class="opt-text">Wall Stress = (P × R) ÷ (2 × H)，其中 H 為壁厚度</span></div>
+        <div class="option" onclick="selectOpt(10,1)"><span class="opt-letter">B</span><span class="opt-text">Wall Stress = (P × H) ÷ R</span></div>
+        <div class="option" onclick="selectOpt(10,2)"><span class="opt-letter">C</span><span class="opt-text">Wall Stress = (R × H) ÷ P</span></div>
+        <div class="option" onclick="selectOpt(10,3)"><span class="opt-letter">D</span><span class="opt-text">後負荷與心室半徑無關</span></div>
+      </div>
+      <div class="hint-row">💡 考慮壓力、半徑與厚度如何共同決定心肌細胞感受到的負擔。</div>
+      <button class="check-btn" id="q10-btn" onclick="checkAnswer(10,0)">確認答案</button>
+      <div class="explanation" id="q10-exp">
+        <div class="exp-title">✅ 詳解</div>
+        <div class="exp-text">Laplace 定律：壁應力（Wall Stress）= (腔內壓 P × 半徑 R) ÷ (2 × 壁厚 H)。臨床應用：左心室擴大（R↑）→ Wall Stress↑ → 後負荷↑ → 心衰竭惡化。反之，心肌肥厚（H↑）可補償性降低 Wall Stress，解釋高血壓性心肌肥厚的機制。</div>
+        <div class="slide-ref">📍 可在投影片第 19 頁找到答案</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q11 -->
+  <div class="q-card" id="q11">
+    <div class="q-header">
+      <span class="q-num">11</span>
+      <span class="q-header-text">Cushing Triad</span>
+      <span class="slide-badge"><span class="pin">📍</span>投影片 第 21 頁</span>
+    </div>
+    <div class="q-body">
+      <div class="q-text">臨床上常見的 Cushing triad（柯興氏三聯症）是腦壓過高的警訊，其內容包含：</div>
+      <div class="options" id="q11-opts">
+        <div class="option" onclick="selectOpt(11,0)"><span class="opt-letter">A</span><span class="opt-text">血壓升高、心跳變慢、呼吸節律改變</span></div>
+        <div class="option" onclick="selectOpt(11,1)"><span class="opt-letter">B</span><span class="opt-text">血壓下降、心跳變快、體溫升高</span></div>
+        <div class="option" onclick="selectOpt(11,2)"><span class="opt-letter">C</span><span class="opt-text">血壓升高、心跳變快、瞳孔縮小</span></div>
+        <div class="option" onclick="selectOpt(11,3)"><span class="opt-letter">D</span><span class="opt-text">血壓不變、心跳變慢、嚴重頭痛</span></div>
+      </div>
+      <div class="hint-row">💡 想一想當腦部感到缺血時，身體會如何「暴力」提升壓力並引發後續反射。</div>
+      <button class="check-btn" id="q11-btn" onclick="checkAnswer(11,0)">確認答案</button>
+      <div class="explanation" id="q11-exp">
+        <div class="exp-title">✅ 詳解</div>
+        <div class="exp-text">Cushing Triad = ① 血壓升高（Hypertension）+ ② 心跳變慢（Bradycardia）+ ③ 呼吸不規則（Irregular respiration）。機轉：ICP↑ → 腦灌流壓（CPP）↓ → 缺血 → 交感激增使 BP↑ → 壓力感受器反射使 HR↓；延腦受壓影響呼吸中樞。此為即將腦疝（Herniation）的危急徵象。</div>
+        <div class="slide-ref">📍 可在投影片第 21 頁找到答案</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q12 -->
+  <div class="q-card" id="q12">
+    <div class="q-header">
+      <span class="q-num">12</span>
+      <span class="q-header-text">眼心反射</span>
+      <span class="slide-badge"><span class="pin">📍</span>投影片 第 21 頁</span>
+    </div>
+    <div class="q-body">
+      <div class="q-text">眼心反射（Oculocardiac reflex）的傳入神經與傳出神經分別為何？</div>
+      <div class="options" id="q12-opts">
+        <div class="option" onclick="selectOpt(12,0)"><span class="opt-letter">A</span><span class="opt-text">傳入：三叉神經（CN V）；傳出：迷走神經（CN X）</span></div>
+        <div class="option" onclick="selectOpt(12,1)"><span class="opt-letter">B</span><span class="opt-text">傳入：視神經（CN II）；傳出：動眼神經（CN III）</span></div>
+        <div class="option" onclick="selectOpt(12,2)"><span class="opt-letter">C</span><span class="opt-text">傳入：迷走神經（CN X）；傳出：交感神經節</span></div>
+        <div class="option" onclick="selectOpt(12,3)"><span class="opt-letter">D</span><span class="opt-text">傳入：面神經（CN VII）；傳出：三叉神經（CN V）</span></div>
+      </div>
+      <div class="hint-row">💡 這是一個從眼眶周圍感官進入，並導致心血管抑制的典型腦神經反射路徑。</div>
+      <button class="check-btn" id="q12-btn" onclick="checkAnswer(12,0)">確認答案</button>
+      <div class="explanation" id="q12-exp">
+        <div class="exp-title">✅ 詳解</div>
+        <div class="exp-text">眼心反射：牽拉眼外肌（常見於斜視手術、眼球摘除）→ 第五對腦神經（三叉神經，CN V）傳入 → 延腦心臟血管中樞 → 第十對腦神經（迷走神經，CN X）傳出 → 心跳急速減慢，甚至停跳。處理：立即停止刺激，靜脈注射 Atropine。</div>
+        <div class="slide-ref">📍 可在投影片第 21 頁找到答案</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q13 -->
+  <div class="q-card" id="q13">
+    <div class="q-header">
+      <span class="q-num">13</span>
+      <span class="q-header-text">Bupivacaine 心臟毒性</span>
+      <span class="slide-badge"><span class="pin">📍</span>投影片 第 13 頁</span>
+    </div>
+    <div class="q-body">
+      <div class="q-text">局部麻醉藥 Bupivacaine 產生嚴重毒性時，對心臟動作電位的主要影響為何？</div>
+      <div class="options" id="q13-opts">
+        <div class="option" onclick="selectOpt(13,0)"><span class="opt-letter">A</span><span class="opt-text">強力阻斷 Na⁺ 通道，導致嚴重的竇性心搏過緩及心室心律不整</span></div>
+        <div class="option" onclick="selectOpt(13,1)"><span class="opt-letter">B</span><span class="opt-text">開啟大量的 K⁺ 通道，使心臟永久停在平台期</span></div>
+        <div class="option" onclick="selectOpt(13,2)"><span class="opt-letter">C</span><span class="opt-text">模擬交感神經刺激，導致極速心搏過速</span></div>
+        <div class="option" onclick="selectOpt(13,3)"><span class="opt-letter">D</span><span class="opt-text">增加細胞內鈣離子，造成心臟持續收縮不放鬆</span></div>
+      </div>
+      <div class="hint-row">💡 回想局部麻醉藥最基本的工作機制及其在心臟上的負面延伸。</div>
+      <button class="check-btn" id="q13-btn" onclick="checkAnswer(13,0)">確認答案</button>
+      <div class="explanation" id="q13-exp">
+        <div class="exp-title">✅ 詳解</div>
+        <div class="exp-text">Bupivacaine 以「快進慢出（Fast-in Slow-out）」模式阻斷 Na⁺ 通道，且在心臟脂溶性高，解離極慢，導致傳導系統持續被阻斷、心室纖維性顫動（VF）甚至頑固性心跳停止。治療選擇：Lipid emulsion（20% Intralipid）靜脈注射，可「洗出」油脂溶性藥物。</div>
+        <div class="slide-ref">📍 可在投影片第 13 頁找到答案</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q14 -->
+  <div class="q-card" id="q14">
+    <div class="q-header">
+      <span class="q-num">14</span>
+      <span class="q-header-text">動作電位平台期</span>
+      <span class="slide-badge"><span class="pin">📍</span>投影片 第 11 頁</span>
+    </div>
+    <div class="q-body">
+      <div class="q-text">心室動作電位中的「平台期」（Phase 2）能維持心肌收縮時間，主要是由哪兩種離子流達到平衡所致？</div>
+      <div class="options" id="q14-opts">
+        <div class="option" onclick="selectOpt(14,0)"><span class="opt-letter">A</span><span class="opt-text">Ca²⁺ 內流與 K⁺ 外流平衡</span></div>
+        <div class="option" onclick="selectOpt(14,1)"><span class="opt-letter">B</span><span class="opt-text">Na⁺ 內流與 Cl⁻ 內流平衡</span></div>
+        <div class="option" onclick="selectOpt(14,2)"><span class="opt-letter">C</span><span class="opt-text">Ca²⁺ 外流與 K⁺ 內流平衡</span></div>
+        <div class="option" onclick="selectOpt(14,3)"><span class="opt-letter">D</span><span class="opt-text">H⁺ 內流與 HCO₃⁻ 外流平衡</span></div>
+      </div>
+      <div class="hint-row">💡 想像一個正電荷進來、另一個正電荷出去，使電位暫時維持平穩的過程。</div>
+      <button class="check-btn" id="q14-btn" onclick="checkAnswer(14,0)">確認答案</button>
+      <div class="explanation" id="q14-exp">
+        <div class="exp-title">✅ 詳解</div>
+        <div class="exp-text">Phase 2（平台期）：L-type Ca²⁺ 通道（Slow Ca²⁺ channel）緩慢開啟，Ca²⁺ 內流（正電荷進入）抵銷 K⁺ 外流（正電荷離開），使膜電位維持約 0 mV 的平台。此期 Ca²⁺ 觸發肌漿網釋放更多 Ca²⁺（CICR），維持心肌收縮。吸入麻醉藥和 Ca²⁺ 拮抗劑均可縮短或抑制此期。</div>
+        <div class="slide-ref">📍 可在投影片第 11 頁找到答案</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q15 -->
+  <div class="q-card" id="q15">
+    <div class="q-header">
+      <span class="q-num">15</span>
+      <span class="q-header-text">平均動脈壓 MAP</span>
+      <span class="slide-badge"><span class="pin">📍</span>投影片 第 15 頁</span>
+    </div>
+    <div class="q-body">
+      <div class="q-text">有關平均動脈壓（MAP）的臨床估算，下列敘述何者正確？</div>
+      <div class="options" id="q15-opts">
+        <div class="option" onclick="selectOpt(15,0)"><span class="opt-letter">A</span><span class="opt-text">MAP = 1/3 收縮壓 + 2/3 舒張壓</span></div>
+        <div class="option" onclick="selectOpt(15,1)"><span class="opt-letter">B</span><span class="opt-text">MAP = (收縮壓 + 舒張壓) ÷ 2</span></div>
+        <div class="option" onclick="selectOpt(15,2)"><span class="opt-letter">C</span><span class="opt-text">MAP = 收縮壓 − 舒張壓</span></div>
+        <div class="option" onclick="selectOpt(15,3)"><span class="opt-letter">D</span><span class="opt-text">MAP 與心率無關，僅取決於心肌收縮力</span></div>
+      </div>
+      <div class="hint-row">💡 考慮心臟在舒張狀態停留的時間比在收縮狀態長。</div>
+      <button class="check-btn" id="q15-btn" onclick="checkAnswer(15,0)">確認答案</button>
+      <div class="explanation" id="q15-exp">
+        <div class="exp-title">✅ 詳解</div>
+        <div class="exp-text">MAP = DBP + 1/3 PP = 1/3 SBP + 2/3 DBP。在一個心動週期中，舒張期約佔 2/3 時間，收縮期約佔 1/3，故 DBP 的權重較大。記憶法：若 BP = 120/80，則 MAP = 80 + 1/3×40 = 93 mmHg。臨床目標：維持 MAP ≥ 65 mmHg 以確保器官灌流。</div>
+        <div class="slide-ref">📍 可在投影片第 15 頁找到答案</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q16 -->
+  <div class="q-card" id="q16">
+    <div class="q-header">
+      <span class="q-num">16</span>
+      <span class="q-header-text">PV Loop · 二尖瓣閉鎖不全 MR</span>
+      <span class="slide-badge"><span class="pin">📍</span>投影片 第 7 頁</span>
+    </div>
+    <div class="q-body">
+      <div class="q-text">二尖瓣閉鎖不全（MR）在 PV Loop 上會呈現何種特徵？</div>
+      <div class="options" id="q16-opts">
+        <div class="option" onclick="selectOpt(16,0)"><span class="opt-letter">A</span><span class="opt-text">失去明顯的「等容收縮期」，且環形呈現扭曲變形</span></div>
+        <div class="option" onclick="selectOpt(16,1)"><span class="opt-letter">B</span><span class="opt-text">等容收縮期變長，因為需要克服極高的壓力</span></div>
+        <div class="option" onclick="selectOpt(16,2)"><span class="opt-letter">C</span><span class="opt-text">左下角起點向左平移，因為剩餘容積（ESV）變小</span></div>
+        <div class="option" onclick="selectOpt(16,3)"><span class="opt-letter">D</span><span class="opt-text">環的寬度大幅縮小，呈現細長型</span></div>
+      </div>
+      <div class="hint-row">💡 思考當閥門關不嚴時，心室收縮初期還能維持「體積不變」嗎？</div>
+      <button class="check-btn" id="q16-btn" onclick="checkAnswer(16,0)">確認答案</button>
+      <div class="explanation" id="q16-exp">
+        <div class="exp-title">✅ 詳解</div>
+        <div class="exp-text">MR 的 PV Loop：二尖瓣關不緊，心室收縮初期血液即往左心房逆流 → 「等容收縮期」消失（壓力上升但容積同步下降）→ PV Loop 左上角變圓弧形。麻醉管理目標：維持前負荷、降低後負荷（促進正向射血）、避免心跳過慢（→逆流時間↑）。</div>
+        <div class="slide-ref">📍 可在投影片第 7 頁找到答案</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q17 -->
+  <div class="q-card" id="q17">
+    <div class="q-header">
+      <span class="q-num">17</span>
+      <span class="q-header-text">主動脈瓣狹窄 AS · 麻醉管理</span>
+      <span class="slide-badge"><span class="pin">📍</span>投影片 第 28 頁</span>
+    </div>
+    <div class="q-body">
+      <div class="q-text">對於嚴重主動脈瓣狹窄（AS）的病人，麻醉管理中最關鍵的目標之一為何？</div>
+      <div class="options" id="q17-opts">
+        <div class="option" onclick="selectOpt(17,0)"><span class="opt-letter">A</span><span class="opt-text">維持適當的前負荷與維持竇性節律，避免心搏過快</span></div>
+        <div class="option" onclick="selectOpt(17,1)"><span class="opt-letter">B</span><span class="opt-text">盡量給予大量血管擴張劑以降低後負荷</span></div>
+        <div class="option" onclick="selectOpt(17,2)"><span class="opt-letter">C</span><span class="opt-text">維持心率大於 110 次/分以增加心輸出量</span></div>
+        <div class="option" onclick="selectOpt(17,3)"><span class="opt-letter">D</span><span class="opt-text">限制補液，使病人處於脫水狀態以減輕心臟負擔</span></div>
+      </div>
+      <div class="hint-row">💡 聯想一個極度狹窄的門口，需要充裕的時間排隊（舒張期）才能維持人流。</div>
+      <button class="check-btn" id="q17-btn" onclick="checkAnswer(17,0)">確認答案</button>
+      <div class="explanation" id="q17-exp">
+        <div class="exp-title">✅ 詳解</div>
+        <div class="exp-text">AS 麻醉五大目標（記憶口訣：慢慢來，大心臟）：① 心率慢（HR 60–80）② 竇性節律（避免 AF）③ 前負荷充足（LVEDP↑）④ 後負荷維持（不可突然下降）⑤ 心肌收縮力維持。心搏過快會縮短舒張期（充盈時間↓），狹窄瓣膜來不及讓血液通過，CO 急速下降。</div>
+        <div class="slide-ref">📍 可在投影片第 28 頁找到答案</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q18 -->
+  <div class="q-card" id="q18">
+    <div class="q-header">
+      <span class="q-num">18</span>
+      <span class="q-header-text">化學感受器</span>
+      <span class="slide-badge"><span class="pin">📍</span>投影片 第 20 頁</span>
+    </div>
+    <div class="q-body">
+      <div class="q-text">化學感受器（Chemoreceptor）在何種情況下會被強力活化並反射性影響循環？</div>
+      <div class="options" id="q18-opts">
+        <div class="option" onclick="selectOpt(18,0)"><span class="opt-letter">A</span><span class="opt-text">PaO₂ &lt; 50 mmHg 或血液酸中毒</span></div>
+        <div class="option" onclick="selectOpt(18,1)"><span class="opt-letter">B</span><span class="opt-text">吸入 100% 純氧時</span></div>
+        <div class="option" onclick="selectOpt(18,2)"><span class="opt-letter">C</span><span class="opt-text">動脈血壓高於 170 mmHg 時</span></div>
+        <div class="option" onclick="selectOpt(18,3)"><span class="opt-letter">D</span><span class="opt-text">血液呈鹼性環境且 PaCO₂ 極低時</span></div>
+      </div>
+      <div class="hint-row">💡 考慮身體對「窒息」或「缺氧」訊號的最直接感應條件。</div>
+      <button class="check-btn" id="q18-btn" onclick="checkAnswer(18,0)">確認答案</button>
+      <div class="explanation" id="q18-exp">
+        <div class="exp-title">✅ 詳解</div>
+        <div class="exp-text">周邊化學感受器（頸動脈體、主動脈體）對缺氧最敏感（PaO₂ &lt; 50 mmHg 為強力觸發點）。中樞化學感受器（延腦）對 CO₂/H⁺ 最敏感。缺氧反射的初期反應：呼吸增強 + 心跳變慢（副交感），持續缺氧則轉為交感激增（心跳加快、血壓上升）。此反射是氣管插管或拔管時血壓心跳波動的重要原因。</div>
+        <div class="slide-ref">📍 可在投影片第 20 頁找到答案</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q19 -->
+  <div class="q-card" id="q19">
+    <div class="q-header">
+      <span class="q-num">19</span>
+      <span class="q-header-text">副交感神經 · 乙醯膽鹼</span>
+      <span class="slide-badge"><span class="pin">📍</span>投影片 第 12 頁</span>
+    </div>
+    <div class="q-body">
+      <div class="q-text">副交感神經（迷走神經）主要透過釋放哪種神經傳遞物質作用於心臟？</div>
+      <div class="options" id="q19-opts">
+        <div class="option" onclick="selectOpt(19,0)"><span class="opt-letter">A</span><span class="opt-text">乙醯膽鹼（Acetylcholine, ACh）</span></div>
+        <div class="option" onclick="selectOpt(19,1)"><span class="opt-letter">B</span><span class="opt-text">正腎上腺素（Norepinephrine）</span></div>
+        <div class="option" onclick="selectOpt(19,2)"><span class="opt-letter">C</span><span class="opt-text">多巴胺（Dopamine）</span></div>
+        <div class="option" onclick="selectOpt(19,3)"><span class="opt-letter">D</span><span class="opt-text">腎上腺素（Epinephrine）</span></div>
+      </div>
+      <div class="hint-row">💡 這是一種與「放慢速度」和「膽鹼」相關的化學物質。</div>
+      <button class="check-btn" id="q19-btn" onclick="checkAnswer(19,0)">確認答案</button>
+      <div class="explanation" id="q19-exp">
+        <div class="exp-title">✅ 詳解</div>
+        <div class="exp-text">迷走神經末梢釋放 ACh，作用於心臟竇房結和房室結的毒蕈鹼型受體（M₂ receptor）→ K⁺ 電導↑ → 自動去極化速率↓ → 心率↓、傳導速度↓。拮抗劑：Atropine（阻斷 M 受體）→ 心率↑。NE 和 Epi 作用於 β₁ 受體（交感）。</div>
+        <div class="slide-ref">📍 可在投影片第 12 頁找到答案</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q20 -->
+  <div class="q-card" id="q20">
+    <div class="q-header">
+      <span class="q-num">20</span>
+      <span class="q-header-text">動作電位 &amp; ECG 對應</span>
+      <span class="slide-badge"><span class="pin">📍</span>投影片 第 11 頁</span>
+    </div>
+    <div class="q-body">
+      <div class="q-text">在動作電位與心電圖（ECG）的對應中，QRS 波主要反映的是動作電位的哪一個時期？</div>
+      <div class="options" id="q20-opts">
+        <div class="option" onclick="selectOpt(20,0)"><span class="opt-letter">A</span><span class="opt-text">第 0 期（Phase 0）：心室快速去極化</span></div>
+        <div class="option" onclick="selectOpt(20,1)"><span class="opt-letter">B</span><span class="opt-text">第 2 期（Phase 2）：平台期</span></div>
+        <div class="option" onclick="selectOpt(20,2)"><span class="opt-letter">C</span><span class="opt-text">第 3 期（Phase 3）：快速再極化</span></div>
+        <div class="option" onclick="selectOpt(20,3)"><span class="opt-letter">D</span><span class="opt-text">第 4 期（Phase 4）：靜息期</span></div>
+      </div>
+      <div class="hint-row">💡 考慮心室「放電」收縮最劇烈的瞬間對應哪一部分電生理。</div>
+      <button class="check-btn" id="q20-btn" onclick="checkAnswer(20,0)">確認答案</button>
+      <div class="explanation" id="q20-exp">
+        <div class="exp-title">✅ 詳解</div>
+        <div class="exp-text">ECG-動作電位對應：P 波 = 心房去極化（Phase 0 of atrial AP）；QRS 波 = 心室去極化（Phase 0）；ST 段 = 平台期（Phase 2）；T 波 = 心室再極化（Phase 3）。QRS 寬化提示傳導阻滯（如 Bupivacaine 毒性、束支阻斷）。</div>
+        <div class="slide-ref">📍 可在投影片第 11 頁找到答案</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q21 -->
+  <div class="q-card" id="q21">
+    <div class="q-header">
+      <span class="q-num">21</span>
+      <span class="q-header-text">Bezold-Jarisch 反射</span>
+      <span class="slide-badge"><span class="pin">📍</span>投影片 第 21 頁</span>
+    </div>
+    <div class="q-body">
+      <div class="q-text">Bezold-Jarisch 反射（Bezold-Jarisch reflex）在臨床上典型的「三聯症（Triad）」表現為：</div>
+      <div class="options" id="q21-opts">
+        <div class="option" onclick="selectOpt(21,0)"><span class="opt-letter">A</span><span class="opt-text">低血壓、心跳過緩、冠狀動脈擴張</span></div>
+        <div class="option" onclick="selectOpt(21,1)"><span class="opt-letter">B</span><span class="opt-text">高血壓、心跳過快、血管收縮</span></div>
+        <div class="option" onclick="selectOpt(21,2)"><span class="opt-letter">C</span><span class="opt-text">高血壓、心跳過緩、呼吸節律不整</span></div>
+        <div class="option" onclick="selectOpt(21,3)"><span class="opt-letter">D</span><span class="opt-text">低血壓、心跳過快、尿量減少</span></div>
+      </div>
+      <div class="hint-row">💡 聯想一種「心臟自我保護」但卻導致血壓心跳驟降的副交感大爆發。</div>
+      <button class="check-btn" id="q21-btn" onclick="checkAnswer(21,0)">確認答案</button>
+      <div class="explanation" id="q21-exp">
+        <div class="exp-title">✅ 詳解</div>
+        <div class="exp-text">Bezold-Jarisch 反射：左心室壁 C 纖維受器（受心肌缺血、腔內壓降低、或特殊手術體位刺激）→ 迷走神經大量激發 → 三聯症：① 低血壓（Hypotension）② 心搏過緩（Bradycardia）③ 冠狀動脈擴張（Coronary vasodilation）。脊椎麻醉後偶可見到，是 VF 的潛在前兆。</div>
+        <div class="slide-ref">📍 可在投影片第 21 頁找到答案</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q22 -->
+  <div class="q-card" id="q22">
+    <div class="q-header">
+      <span class="q-num">22</span>
+      <span class="q-header-text">吸入性麻醉藥 · 心肌抑制</span>
+      <span class="slide-badge"><span class="pin">📍</span>投影片 第 13 頁</span>
+    </div>
+    <div class="q-body">
+      <div class="q-text">吸入性麻醉藥（如 Sevoflurane）對心肌生理的主要負面影響為何？</div>
+      <div class="options" id="q22-opts">
+        <div class="option" onclick="selectOpt(22,0)"><span class="opt-letter">A</span><span class="opt-text">抑制 L-type 鈣通道，減少第 2 期平台期長度，降低心肌收縮力</span></div>
+        <div class="option" onclick="selectOpt(22,1)"><span class="opt-letter">B</span><span class="opt-text">強力刺激 β₁ 受體，導致嚴重高血壓</span></div>
+        <div class="option" onclick="selectOpt(22,2)"><span class="opt-letter">C</span><span class="opt-text">完全阻斷竇房結放電，導致心臟停搏</span></div>
+        <div class="option" onclick="selectOpt(22,3)"><span class="opt-letter">D</span><span class="opt-text">顯著增加系統血管阻力（SVR）</span></div>
+      </div>
+      <div class="hint-row">💡 考慮麻醉藥如何影響心肌收縮所依賴的鈣離子供應。</div>
+      <button class="check-btn" id="q22-btn" onclick="checkAnswer(22,0)">確認答案</button>
+      <div class="explanation" id="q22-exp">
+        <div class="exp-title">✅ 詳解</div>
+        <div class="exp-text">揮發性麻醉藥（Sevoflurane、Isoflurane、Desflurane）抑制 L-type Ca²⁺ 通道 → 平台期（Phase 2）縮短 → Ca²⁺ 觸發肌漿網釋放減少 → 心肌收縮力↓（負性肌力）。同時也降低 SVR（血管擴張）。臨床上需注意誘導及維持期血壓下降，尤其在心臟代償能力差的病人。</div>
+        <div class="slide-ref">📍 可在投影片第 13 頁找到答案</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q23 -->
+  <div class="q-card" id="q23">
+    <div class="q-header">
+      <span class="q-num">23</span>
+      <span class="q-header-text">心房收縮 · Atrial Kick</span>
+      <span class="slide-badge"><span class="pin">📍</span>投影片 第 4–5 頁</span>
+    </div>
+    <div class="q-body">
+      <div class="q-text">關於心房收縮（Atrial kick）對心室充盈的貢獻，下列敘述何者正確？</div>
+      <div class="options" id="q23-opts">
+        <div class="option" onclick="selectOpt(23,0)"><span class="opt-letter">A</span><span class="opt-text">約貢獻 20–30% 的心室充盈量，在心衰竭病人中尤其重要</span></div>
+        <div class="option" onclick="selectOpt(23,1)"><span class="opt-letter">B</span><span class="opt-text">在心房顫動（AF）病人中貢獻度會增加到 50%</span></div>
+        <div class="option" onclick="selectOpt(23,2)"><span class="opt-letter">C</span><span class="opt-text">心率變慢時，心房收縮的貢獻比例會變得更高</span></div>
+        <div class="option" onclick="selectOpt(23,3)"><span class="opt-letter">D</span><span class="opt-text">其發生在心室射血期之後，屬於舒張早期的事件</span></div>
+      </div>
+      <div class="hint-row">💡 這是在心室收縮前，由心房補上的最後一份「動力」。</div>
+      <button class="check-btn" id="q23-btn" onclick="checkAnswer(23,0)">確認答案</button>
+      <div class="explanation" id="q23-exp">
+        <div class="exp-title">✅ 詳解</div>
+        <div class="exp-text">正常情況下心室充盈的 70–80% 靠被動充盈（舒張期血液流入），最後 20–30% 靠心房收縮（Atrial kick）「補足」。心衰竭或左心室順應性↓時，心臟更依賴 Atrial kick 維持 CO。心房顫動（AF）使 Atrial kick 消失 → 心衰竭急性惡化風險↑，強調轉換回竇性節律或維持適當心率的重要性。</div>
+        <div class="slide-ref">📍 可在投影片第 4–5 頁找到答案</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q24 -->
+  <div class="q-card" id="q24">
+    <div class="q-header">
+      <span class="q-num">24</span>
+      <span class="q-header-text">SVR 上升因素</span>
+      <span class="slide-badge"><span class="pin">📍</span>投影片 第 19 頁</span>
+    </div>
+    <div class="q-body">
+      <div class="q-text">下列何種因素會導致全身血管阻力（Systemic Vascular Resistance, SVR）上升？</div>
+      <div class="options" id="q24-opts">
+        <div class="option" onclick="selectOpt(24,0)"><span class="opt-letter">A</span><span class="opt-text">交感神經興奮釋放正腎上腺素（刺激 α₁ 受體）</span></div>
+        <div class="option" onclick="selectOpt(24,1)"><span class="opt-letter">B</span><span class="opt-text">給予高濃度的吸入性麻醉藥</span></div>
+        <div class="option" onclick="selectOpt(24,2)"><span class="opt-letter">C</span><span class="opt-text">發生嚴重的敗血性休克（Sepsis）</span></div>
+        <div class="option" onclick="selectOpt(24,3)"><span class="opt-letter">D</span><span class="opt-text">進行區域麻醉（如蜘蛛網膜下腔阻斷）</span></div>
+      </div>
+      <div class="hint-row">💡 回想什麼樣的生理或病理機制會讓血管「變窄」。</div>
+      <button class="check-btn" id="q24-btn" onclick="checkAnswer(24,0)">確認答案</button>
+      <div class="explanation" id="q24-exp">
+        <div class="exp-title">✅ 詳解</div>
+        <div class="exp-text">SVR ↑ 的原因：交感激活→NE→α₁ 受體→血管平滑肌收縮。其他使 SVR ↑ 的情況：低體溫、血液黏稠度↑、血管收縮劑（如 Phenylephrine、Norepinephrine）。使 SVR ↓ 的情況：吸入麻醉藥（B 選項）、Propofol、Sepsis（C）、椎管內麻醉（D）、血管擴張劑（Nitroprusside）。</div>
+        <div class="slide-ref">📍 可在投影片第 19 頁找到答案</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q25 -->
+  <div class="q-card" id="q25">
+    <div class="q-header">
+      <span class="q-num">25</span>
+      <span class="q-header-text">壓力感受器反射</span>
+      <span class="slide-badge"><span class="pin">📍</span>投影片 第 20 頁</span>
+    </div>
+    <div class="q-body">
+      <div class="q-text">壓力感受器反射（Baroreceptor reflex）主要在何種壓力範圍內發揮調節功能？</div>
+      <div class="options" id="q25-opts">
+        <div class="option" onclick="selectOpt(25,0)"><span class="opt-letter">A</span><span class="opt-text">50–170 mmHg，低於 50 mmHg 則反射失效</span></div>
+        <div class="option" onclick="selectOpt(25,1)"><span class="opt-letter">B</span><span class="opt-text">0–50 mmHg，專門負責搶救極低血壓</span></div>
+        <div class="option" onclick="selectOpt(25,2)"><span class="opt-letter">C</span><span class="opt-text">僅在血壓高於 200 mmHg 時才啟動</span></div>
+        <div class="option" onclick="selectOpt(25,3)"><span class="opt-letter">D</span><span class="opt-text">慢性高血壓病人此反射功能會變強，血壓更穩</span></div>
+      </div>
+      <div class="hint-row">💡 思考感受器對壓力的敏感範圍及其在低灌流狀態下的極限。</div>
+      <button class="check-btn" id="q25-btn" onclick="checkAnswer(25,0)">確認答案</button>
+      <div class="explanation" id="q25-exp">
+        <div class="exp-title">✅ 詳解</div>
+        <div class="exp-text">壓力感受器（位於頸動脈竇和主動脈弓）在 50–170 mmHg 範圍內對血壓高度敏感。低於 50 mmHg 時受器無法產生有效放電，反射失效（此為嚴重低血壓難以自行代償的原因）。慢性高血壓病人此反射「重設（Reset）」到較高基線，對短暫升壓敏感性下降，故血壓波動反而更難調控。</div>
+        <div class="slide-ref">📍 可在投影片第 20 頁找到答案</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q26 -->
+  <div class="q-card" id="q26">
+    <div class="q-header">
+      <span class="q-num">26</span>
+      <span class="q-header-text">去極化 Depolarization</span>
+      <span class="slide-badge"><span class="pin">📍</span>投影片 第 11 頁</span>
+    </div>
+    <div class="q-body">
+      <div class="q-text">在動作電位中，細胞膜電位從負值（如 −90 mV）快速變為正值（如 +20 mV）的過程稱為：</div>
+      <div class="options" id="q26-opts">
+        <div class="option" onclick="selectOpt(26,0)"><span class="opt-letter">A</span><span class="opt-text">去極化（Depolarization）</span></div>
+        <div class="option" onclick="selectOpt(26,1)"><span class="opt-letter">B</span><span class="opt-text">再極化（Repolarization）</span></div>
+        <div class="option" onclick="selectOpt(26,2)"><span class="opt-letter">C</span><span class="opt-text">過極化（Hyperpolarization）</span></div>
+        <div class="option" onclick="selectOpt(26,3)"><span class="opt-letter">D</span><span class="opt-text">靜息期（Resting state）</span></div>
+      </div>
+      <div class="hint-row">💡 這是激發心臟跳動的最關鍵第一步物理現象。</div>
+      <button class="check-btn" id="q26-btn" onclick="checkAnswer(26,0)">確認答案</button>
+      <div class="explanation" id="q26-exp">
+        <div class="exp-title">✅ 詳解</div>
+        <div class="exp-text">去極化（Depolarization）= 膜電位由靜息負值迅速上升至正值的過程，由帶正電荷離子（Na⁺ 或 Ca²⁺）大量內流引起。再極化（Repolarization）= 電位由正值恢復至負值（K⁺ 外流）。過極化（Hyperpolarization）= 電位低於靜息值（K⁺ 過度外流或 Cl⁻ 內流）。靜息期 = 穩定於 −90 mV。</div>
+        <div class="slide-ref">📍 可在投影片第 11 頁找到答案</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULT -->
+  <div class="result-banner" id="result-banner">
+    <div class="result-score" id="result-score">—</div>
+    <div class="result-msg" id="result-msg">—</div>
+    <div class="result-sub">全部 26 題已完成 · 對照投影片複習錯題</div>
+    <button class="restart-btn" onclick="restartQuiz()">🔄 重新作答</button>
+  </div>
+
+</div><!-- /quiz-container -->
+
+<footer>
+  心臟生理與病理 · 麻醉護理訓練班 · 秀傳醫療體系麻醉科 梁婷瑋醫師
+</footer>
+
+<script>
+// State tracking
+const state = {};  // { 1: { selected: 0|1|2|3, answered: true/false, correct: true/false }, ... }
+const CORRECT = {
+  1:0, 2:0, 3:0, 4:0, 5:0, 6:0, 7:0, 8:0, 9:0, 10:0,
+  11:0, 12:0, 13:0, 14:0, 15:0, 16:0, 17:0, 18:0, 19:0, 20:0,
+  21:0, 22:0, 23:0, 24:0, 25:0, 26:0
+};
+let answeredCount = 0;
+let correctCount  = 0;
+
+function selectOpt(qNum, optIdx) {
+  if (state[qNum] && state[qNum].answered) return;
+  const opts = document.querySelectorAll(`#q${qNum}-opts .option`);
+  opts.forEach(o => o.classList.remove('selected'));
+  opts[optIdx].classList.add('selected');
+  if (!state[qNum]) state[qNum] = {};
+  state[qNum].selected = optIdx;
+}
+
+function checkAnswer(qNum, correctIdx) {
+  if (!state[qNum] || state[qNum].selected === undefined) {
+    alert('請先選擇一個答案！');
+    return;
+  }
+  if (state[qNum] && state[qNum].answered) return;
+
+  const selected = state[qNum].selected;
+  const opts = document.querySelectorAll(`#q${qNum}-opts .option`);
+
+  // Lock all options
+  opts.forEach(o => o.classList.add('locked'));
+
+  // Mark correct answer green
+  opts[correctIdx].classList.add('correct-ans');
+
+  // Mark selected wrong (if incorrect)
+  if (selected !== correctIdx) {
+    opts[selected].classList.remove('selected');
+    opts[selected].classList.add('wrong-ans');
+  }
+
+  // Show explanation
+  document.getElementById(`q${qNum}-exp`).classList.add('show');
+
+  // Disable button
+  const btn = document.getElementById(`q${qNum}-btn`);
+  btn.disabled = true;
+  btn.textContent = selected === correctIdx ? '✅ 答對了！' : '❌ 答錯了';
+  btn.style.background = selected === correctIdx ? '#2d6a2d' : '#8b2020';
+
+  // Mark card
+  document.getElementById(`q${qNum}`).classList.add('answered');
+
+  // Update state
+  state[qNum].answered = true;
+  state[qNum].correct  = (selected === correctIdx);
+  answeredCount++;
+  if (selected === correctIdx) correctCount++;
+
+  updateProgress();
+
+  if (answeredCount === 26) showResult();
+}
+
+function updateProgress() {
+  document.getElementById('score-display').textContent = `${correctCount} / 26`;
+  const pct = (answeredCount / 26) * 100;
+  document.getElementById('progress-bar').style.width = pct + '%';
+}
+
+function showResult() {
+  const banner = document.getElementById('result-banner');
+  banner.classList.add('show');
+  document.getElementById('result-score').textContent = `${correctCount} / 26`;
+
+  let msg = '';
+  if      (correctCount >= 24) msg = '🏆 優秀！幾乎完美，臨床概念相當紮實！';
+  else if (correctCount >= 20) msg = '🎉 非常好！大部分概念已熟練掌握。';
+  else if (correctCount >= 16) msg = '👍 不錯！建議對照投影片複習錯題。';
+  else if (correctCount >= 12) msg = '📖 繼續加油！多閱讀詳解並對照投影片。';
+  else                          msg = '💡 基礎需加強，建議重新瀏覽全部投影片後再試。';
+
+  document.getElementById('result-msg').textContent = msg;
+  banner.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function restartQuiz() {
+  answeredCount = 0;
+  correctCount  = 0;
+  Object.keys(state).forEach(k => delete state[k]);
+
+  for (let i = 1; i <= 26; i++) {
+    const opts = document.querySelectorAll(`#q${i}-opts .option`);
+    opts.forEach(o => {
+      o.classList.remove('selected','locked','correct-ans','wrong-ans');
+    });
+    document.getElementById(`q${i}-exp`).classList.remove('show');
+    const btn = document.getElementById(`q${i}-btn`);
+    btn.disabled = false;
+    btn.textContent = '確認答案';
+    btn.style.background = '';
+    document.getElementById(`q${i}`).classList.remove('answered');
+  }
+
+  document.getElementById('result-banner').classList.remove('show');
+  updateProgress();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
