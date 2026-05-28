@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>心臟生理與病理 · 麻訓班教學駕駛艙</title>
+  <style>
+    :root {
+      --brown:   #8B6914;
+      --dark:    #2C1A0A;
+      --cream:   #F5F0E8;
+      --olive:   #6B7C4A;
+      --ochre:   #A0522D;
+      --card-bg: #FFFFFF;
+      --border:  #D4C5A9;
+      --text:    #2C1A0A;
+      --muted:   #6B6B6B;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Microsoft JhengHei', 'Noto Sans TC', sans-serif;
+      background: var(--cream);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── HEADER ── */
+    header {
+      background: var(--dark);
+      color: #F5F0E8;
+      padding: 2rem 2rem 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+    }
+    .header-badge {
+      background: var(--brown);
+      border-radius: 50%;
+      width: 60px; height: 60px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.8rem; flex-shrink: 0;
+    }
+    .header-info h1 { font-size: 1.6rem; font-weight: 700; }
+    .header-info p  { font-size: 0.85rem; color: #C8B89A; margin-top: 0.3rem; }
+    .header-meta {
+      margin-left: auto;
+      text-align: right;
+      font-size: 0.8rem;
+      color: #A08060;
+    }
+
+    /* ── PROGRESS BAR ── */
+    .progress-bar {
+      background: var(--dark);
+      padding: 0 2rem 1rem;
+      display: flex;
+      gap: 0.5rem;
+    }
+    .progress-item {
+      flex: 1;
+      background: #3a2510;
+      border-radius: 4px;
+      padding: 0.4rem 0.5rem;
+      font-size: 0.7rem;
+      color: #C8B89A;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .progress-item.done { background: var(--olive); color: #F5F0E8; }
+
+    /* ── MAIN GRID ── */
+    main {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 2rem;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 1.5rem;
+    }
+    @media (max-width: 1100px) { main { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 700px)  { main { grid-template-columns: 1fr; } }
+
+    /* ── SECTION TITLES ── */
+    .section-title {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--dark);
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 0.5rem;
+      margin-top: 0.5rem;
+    }
+    .section-title .icon {
+      background: var(--brown);
+      color: white;
+      border-radius: 6px;
+      width: 28px; height: 28px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.9rem;
+    }
+
+    /* ── CARD ── */
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(44,26,10,0.07);
+      display: flex;
+      flex-direction: column;
+    }
+    .card-header {
+      background: var(--dark);
+      color: #F5F0E8;
+      padding: 0.7rem 1rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .card-header .ch-badge {
+      background: var(--brown);
+      border-radius: 4px;
+      padding: 0.1rem 0.4rem;
+      font-size: 0.7rem;
+    }
+    .card-body {
+      padding: 1rem;
+      flex: 1;
+    }
+
+    /* ── VIDEO EMBED ── */
+    .video-wrapper {
+      position: relative;
+      padding-bottom: 56.25%;
+      height: 0;
+      overflow: hidden;
+      border-radius: 8px;
+      background: #111;
+    }
+    .video-wrapper iframe {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      border: 0;
+    }
+    .video-placeholder {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #2C1A0A, #4a2e12);
+      color: #C8B89A;
+      text-align: center;
+      padding: 1rem;
+      cursor: pointer;
+    }
+    .video-placeholder .play-icon {
+      font-size: 3rem;
+      margin-bottom: 0.5rem;
+      opacity: 0.8;
+    }
+    .video-placeholder .label {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #F5F0E8;
+    }
+    .video-placeholder .hint {
+      font-size: 0.7rem;
+      margin-top: 0.4rem;
+      opacity: 0.7;
+    }
+    .video-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 0.6rem;
+      text-align: center;
+    }
+
+    /* ── VIDEO SPAN 3 ── */
+    .span-3 { grid-column: span 3; }
+    .span-2 { grid-column: span 2; }
+    @media (max-width: 1100px) {
+      .span-3, .span-2 { grid-column: span 2; }
+    }
+    @media (max-width: 700px) {
+      .span-3, .span-2 { grid-column: span 1; }
+    }
+
+    /* ── QUIZ CARD ── */
+    .quiz-wrapper {
+      width: 100%;
+      min-height: 520px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .quiz-wrapper iframe {
+      width: 100%;
+      height: 520px;
+      border: none;
+    }
+
+    /* ── INFOGRAPHIC GRID ── */
+    .infographic-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.6rem;
+    }
+    @media (max-width: 900px) { .infographic-grid { grid-template-columns: repeat(2, 1fr); } }
+    .infographic-thumb {
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #f0ebe0;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .infographic-thumb:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+    .infographic-thumb img {
+      width: 100%;
+      display: block;
+      aspect-ratio: 16/9;
+      object-fit: cover;
+    }
+    .infographic-thumb .thumb-label {
+      font-size: 0.65rem;
+      padding: 0.3rem 0.4rem;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    /* ── RESOURCE LIST ── */
+    .resource-list { list-style: none; }
+    .resource-list li {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.6rem 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.85rem;
+    }
+    .resource-list li:last-child { border-bottom: none; }
+    .resource-icon {
+      width: 28px; height: 28px;
+      border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.9rem;
+      flex-shrink: 0;
+    }
+    .resource-list a {
+      color: var(--brown);
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .resource-list a:hover { text-decoration: underline; }
+
+    /* ── STATS ROW ── */
+    .stats-row {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .stat-chip {
+      background: var(--cream);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.6rem 1rem;
+      text-align: center;
+      flex: 1;
+      min-width: 80px;
+    }
+    .stat-chip .stat-num { font-size: 1.4rem; font-weight: 700; color: var(--brown); }
+    .stat-chip .stat-lbl { font-size: 0.65rem; color: var(--muted); margin-top: 0.1rem; }
+
+    /* ── NOTEBOOKLM LINK ── */
+    .nlm-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: var(--dark);
+      color: #F5F0E8;
+      padding: 0.6rem 1.2rem;
+      border-radius: 8px;
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: background 0.15s;
+    }
+    .nlm-link:hover { background: var(--brown); }
+
+    /* ── FOOTER ── */
+    footer {
+      text-align: center;
+      padding: 2rem;
+      font-size: 0.75rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      margin-top: 2rem;
+    }
+
+    /* ── LIGHTBOX ── */
+    #lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.85);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+    }
+    #lightbox.open { display: flex; }
+    #lightbox img {
+      max-width: 90vw;
+      max-height: 90vh;
+      border-radius: 8px;
+    }
+    #lightbox-close {
+      position: absolute;
+      top: 1rem; right: 1.5rem;
+      color: white;
+      font-size: 2rem;
+      cursor: pointer;
+      background: none;
+      border: none;
+    }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="header-badge">🫀</div>
+  <div class="header-info">
+    <h1>心臟生理與病理 · 教學駕駛艙</h1>
+    <p>麻醉護理訓練班（麻訓班）· 秀傳醫療體系麻醉科 · 梁婷瑋醫師</p>
+  </div>
+  <div class="header-meta">
+    12 章節 · 60 分鐘<br>
+    <a href="https://notebooklm.google.com/notebook/4b1de578-9c06-4ea0-9af7-05a722dd6549"
+       class="nlm-link" target="_blank" style="margin-top:0.5rem; display:inline-flex;">
+      📓 NotebookLM
+    </a>
+  </div>
+</header>
+
+<!-- PROGRESS BAR -->
+<div class="progress-bar">
+  <div class="progress-item done">CH1 解剖</div>
+  <div class="progress-item done">CH2 PV Loop</div>
+  <div class="progress-item done">CH3 傳導</div>
+  <div class="progress-item done">CH4 自律神經</div>
+  <div class="progress-item done">CH5 CO公式</div>
+  <div class="progress-item done">CH6 前負荷</div>
+  <div class="progress-item done">CH7 後負荷</div>
+  <div class="progress-item done">CH8 順應性</div>
+  <div class="progress-item done">CH9 心臟反射</div>
+  <div class="progress-item done">CH10 CAD</div>
+  <div class="progress-item done">CH11 瓣膜</div>
+  <div class="progress-item done">CH12 ACLS</div>
+</div>
+
+<main>
+
+  <!-- STATS -->
+  <div class="section-title">
+    <div class="icon">📊</div>
+    課程資源總覽
+  </div>
+  <div class="card span-3">
+    <div class="card-body">
+      <div class="stats-row">
+        <div class="stat-chip">
+          <div class="stat-num">12</div>
+          <div class="stat-lbl">章節</div>
+        </div>
+        <div class="stat-chip">
+          <div class="stat-num">30</div>
+          <div class="stat-lbl">張投影片</div>
+        </div>
+        <div class="stat-chip">
+          <div class="stat-num">12</div>
+          <div class="stat-lbl">資訊圖表</div>
+        </div>
+        <div class="stat-chip">
+          <div class="stat-num">3</div>
+          <div class="stat-lbl">影音總覽</div>
+        </div>
+        <div class="stat-chip">
+          <div class="stat-num">15</div>
+          <div class="stat-lbl">測驗題</div>
+        </div>
+        <div class="stat-chip">
+          <div class="stat-num">60</div>
+          <div class="stat-lbl">分鐘授課</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIDEO SECTION -->
+  <div class="section-title">
+    <div class="icon">▶</div>
+    課程影片
+    <span style="font-size:0.75rem; font-weight:400; color:var(--muted); margin-left:auto;">
+      ← 點選卡片後方「設定 YouTube 連結」替換影片
+    </span>
+  </div>
+
+  <!-- VIDEO 1 -->
+  <div class="card">
+    <div class="card-header">
+      <span class="ch-badge">影片 1</span>
+      心臟生理完整課程
+    </div>
+    <div class="card-body">
+      <div class="video-wrapper" id="vw1">
+        <!-- 替換此處 src 為正確的 YouTube embed URL -->
+        <!-- 格式：https://www.youtube.com/embed/YOUR_VIDEO_ID -->
+        <div class="video-placeholder" onclick="setVideo('vw1')">
+          <div class="play-icon">▶</div>
+          <div class="label">影片 1</div>
+          <div class="hint">點此設定 YouTube 連結</div>
+        </div>
+      </div>
+      <div class="video-label">心臟生理與病理 完整授課錄影</div>
+    </div>
+  </div>
+
+  <!-- VIDEO 2 -->
+  <div class="card">
+    <div class="card-header">
+      <span class="ch-badge">影片 2</span>
+      NotebookLM AI 影片概覽
+    </div>
+    <div class="card-body">
+      <div class="video-wrapper" id="vw2">
+        <div class="video-placeholder" onclick="setVideo('vw2')">
+          <div class="play-icon">▶</div>
+          <div class="label">影片 2</div>
+          <div class="hint">點此設定 YouTube 連結</div>
+        </div>
+      </div>
+      <div class="video-label">AI 生成影片概覽（上傳至 YouTube 後貼入連結）</div>
+    </div>
+  </div>
+
+  <!-- VIDEO 3 -->
+  <div class="card">
+    <div class="card-header">
+      <span class="ch-badge">影片 3</span>
+      臨床案例示範
+    </div>
+    <div class="card-body">
+      <div class="video-wrapper" id="vw3">
+        <div class="video-placeholder" onclick="setVideo('vw3')">
+          <div class="play-icon">▶</div>
+          <div class="label">影片 3</div>
+          <div class="hint">點此設定 YouTube 連結</div>
+        </div>
+      </div>
+      <div class="video-label">臨床案例示範 / 補充教學影片</div>
+    </div>
+  </div>
+
+  <!-- QUIZ SECTION -->
+  <div class="section-title">
+    <div class="icon">✏</div>
+    課後測驗 · 心血管生理測驗_麻訓
+  </div>
+  <div class="card span-3">
+    <div class="card-header">
+      📝 心血管生理測驗_麻訓 &nbsp;·&nbsp;
+      <span style="font-size:0.75rem; opacity:0.7;">完成課程後作答，對照筆記釐清錯題</span>
+    </div>
+    <div class="card-body">
+      <div class="quiz-wrapper">
+        <iframe src="quiz.html" title="心血管生理測驗_麻訓" loading="lazy"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <!-- INFOGRAPHICS -->
+  <div class="section-title">
+    <div class="icon">🖼</div>
+    12 張資訊圖表（點圖放大）
+  </div>
+  <div class="card span-3">
+    <div class="card-body">
+      <div class="infographic-grid">
+        <div class="infographic-thumb" onclick="openLightbox('infographic_01_心臟解剖與心動週期.png')">
+          <img src="infographic_01_心臟解剖與心動週期.png" alt="CH1 心臟解剖與心動週期" loading="lazy" />
+          <div class="thumb-label">CH1 心臟解剖與心動週期</div>
+        </div>
+        <div class="infographic-thumb" onclick="openLightbox('infographic_02_PV_Loop.png')">
+          <img src="infographic_02_PV_Loop.png" alt="CH2 PV Loop" loading="lazy" />
+          <div class="thumb-label">CH2 PV Loop</div>
+        </div>
+        <div class="infographic-thumb" onclick="openLightbox('infographic_03_傳導系統與動作電位.png')">
+          <img src="infographic_03_傳導系統與動作電位.png" alt="CH3 傳導系統與動作電位" loading="lazy" />
+          <div class="thumb-label">CH3 傳導系統與動作電位</div>
+        </div>
+        <div class="infographic-thumb" onclick="openLightbox('infographic_04_自律神經調控.png')">
+          <img src="infographic_04_自律神經調控.png" alt="CH4 自律神經調控" loading="lazy" />
+          <div class="thumb-label">CH4 自律神經調控</div>
+        </div>
+        <div class="infographic-thumb" onclick="openLightbox('infographic_05_心輸出量四要素.png')">
+          <img src="infographic_05_心輸出量四要素.png" alt="CH5 心輸出量四要素" loading="lazy" />
+          <div class="thumb-label">CH5 心輸出量四要素</div>
+        </div>
+        <div class="infographic-thumb" onclick="openLightbox('infographic_06_Frank-Starling與Preload.png')">
+          <img src="infographic_06_Frank-Starling與Preload.png" alt="CH6 Frank-Starling與Preload" loading="lazy" />
+          <div class="thumb-label">CH6 Frank-Starling與Preload</div>
+        </div>
+        <div class="infographic-thumb" onclick="openLightbox('infographic_07_後負荷與SVR_PVR.png')">
+          <img src="infographic_07_後負荷與SVR_PVR.png" alt="CH7 後負荷與SVR/PVR" loading="lazy" />
+          <div class="thumb-label">CH7 後負荷與SVR/PVR</div>
+        </div>
+        <div class="infographic-thumb" onclick="openLightbox('infographic_08_心室順應性與舒張功能.png')">
+          <img src="infographic_08_心室順應性與舒張功能.png" alt="CH8 心室順應性與舒張功能" loading="lazy" />
+          <div class="thumb-label">CH8 心室順應性與舒張功能</div>
+        </div>
+        <div class="infographic-thumb" onclick="openLightbox('infographic_09_六大心臟反射.png')">
+          <img src="infographic_09_六大心臟反射.png" alt="CH9 六大心臟反射" loading="lazy" />
+          <div class="thumb-label">CH9 六大心臟反射</div>
+        </div>
+        <div class="infographic-thumb" onclick="openLightbox('infographic_10_冠心症與心肌供需.png')">
+          <img src="infographic_10_冠心症與心肌供需.png" alt="CH10 冠心症與心肌供需" loading="lazy" />
+          <div class="thumb-label">CH10 冠心症與心肌供需</div>
+        </div>
+        <div class="infographic-thumb" onclick="openLightbox('infographic_11_瓣膜疾病麻醉目標.png')">
+          <img src="infographic_11_瓣膜疾病麻醉目標.png" alt="CH11 瓣膜疾病麻醉目標" loading="lazy" />
+          <div class="thumb-label">CH11 瓣膜疾病麻醉目標</div>
+        </div>
+        <div class="infographic-thumb" onclick="openLightbox('infographic_12_心律失常與ACLS.png')">
+          <img src="infographic_12_心律失常與ACLS.png" alt="CH12 心律失常與ACLS" loading="lazy" />
+          <div class="thumb-label">CH12 心律失常與ACLS</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESOURCES -->
+  <div class="section-title">
+    <div class="icon">📁</div>
+    學習資源下載
+  </div>
+  <div class="card">
+    <div class="card-header">📥 課程檔案</div>
+    <div class="card-body">
+      <ul class="resource-list">
+        <li>
+          <div class="resource-icon" style="background:#1a3a6b; color:white;">🎞</div>
+          <div>
+            <div><a href="01_音訊概覽.mp4" download>01 音訊概覽 (AI Podcast)</a></div>
+            <div style="font-size:0.75rem; color:var(--muted);">MP4 · 通勤聽</div>
+          </div>
+        </li>
+        <li>
+          <div class="resource-icon" style="background:#6b1a1a; color:white;">🎬</div>
+          <div>
+            <div><a href="02_影片概覽.mp4" download>02 影片概覽 (AI Video)</a></div>
+            <div style="font-size:0.75rem; color:var(--muted);">MP4 · AI 生成影片</div>
+          </div>
+        </li>
+        <li>
+          <div class="resource-icon" style="background:#2e5e1a; color:white;">📄</div>
+          <div>
+            <div><a href="03_測驗題目.html">03 原始測驗題目</a></div>
+            <div style="font-size:0.75rem; color:var(--muted);">HTML · 互動測驗</div>
+          </div>
+        </li>
+        <li>
+          <div class="resource-icon" style="background:#2e5e1a; color:white;">📝</div>
+          <div>
+            <div><a href="06_測驗題目_15題簡單.html">06 新版15題測驗（簡單）</a></div>
+            <div style="font-size:0.75rem; color:var(--muted);">HTML · 基礎概念版</div>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">📊 投影片</div>
+    <div class="card-body">
+      <ul class="resource-list">
+        <li>
+          <div class="resource-icon" style="background:#8B4513; color:white;">📋</div>
+          <div>
+            <div><a href="04_心臟生理與病理_麻訓班教學.pptx" download>04 教學簡報（標準版）</a></div>
+            <div style="font-size:0.75rem; color:var(--muted);">PPTX · 30 頁完整版</div>
+          </div>
+        </li>
+        <li>
+          <div class="resource-icon" style="background:#5a3010; color:white;">📌</div>
+          <div>
+            <div><a href="05_心臟生理與病理_麻訓班教學（附講稿）.pptx" download>05 教學簡報（附詳細講稿）</a></div>
+            <div style="font-size:0.75rem; color:var(--muted);">PPTX · 含完整逐字講稿</div>
+          </div>
+        </li>
+        <li>
+          <div class="resource-icon" style="background:#2a6b6b; color:white;">📓</div>
+          <div>
+            <div>
+              <a href="https://notebooklm.google.com/notebook/4b1de578-9c06-4ea0-9af7-05a722dd6549"
+                 target="_blank">NotebookLM 筆記本</a>
+            </div>
+            <div style="font-size:0.75rem; color:var(--muted);">互動式 AI 筆記 · 可提問</div>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">💡 使用說明</div>
+    <div class="card-body">
+      <ul class="resource-list">
+        <li>
+          <div class="resource-icon" style="background:var(--olive); color:white;">1</div>
+          <span>上課前：下載 PPTX 附講稿版預習</span>
+        </li>
+        <li>
+          <div class="resource-icon" style="background:var(--olive); color:white;">2</div>
+          <span>上課中：跟著 12 個章節依序聽講</span>
+        </li>
+        <li>
+          <div class="resource-icon" style="background:var(--olive); color:white;">3</div>
+          <span>課後：點開測驗題確認理解程度</span>
+        </li>
+        <li>
+          <div class="resource-icon" style="background:var(--olive); color:white;">4</div>
+          <span>複習：12 張資訊圖表逐章對照</span>
+        </li>
+        <li>
+          <div class="resource-icon" style="background:var(--olive); color:white;">5</div>
+          <span>深化：AI 音訊通勤時反覆收聽</span>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  心臟生理與病理 · 麻醉護理訓練班教學駕駛艙 &nbsp;|&nbsp;
+  秀傳醫療體系麻醉科 梁婷瑋醫師 &nbsp;|&nbsp;
+  <a href="https://notebooklm.google.com/notebook/4b1de578-9c06-4ea0-9af7-05a722dd6549"
+     target="_blank" style="color:var(--brown);">NotebookLM</a>
+</footer>
+
+<!-- LIGHTBOX -->
+<div id="lightbox" onclick="closeLightbox()">
+  <button id="lightbox-close" onclick="closeLightbox()">✕</button>
+  <img id="lightbox-img" src="" alt="資訊圖表" />
+</div>
+
+<script>
+/* ── Video placeholder click → prompt for YouTube URL ── */
+function setVideo(wrapperId) {
+  const url = prompt('請貼上 YouTube 影片連結：\n（格式：https://www.youtube.com/watch?v=XXXXXXXXX）');
+  if (!url) return;
+  const match = url.match(/(?:v=|youtu\.be\/|embed\/)([A-Za-z0-9_-]{11})/);
+  const vid = match ? match[1] : null;
+  if (!vid) { alert('無法識別 YouTube 連結，請確認格式正確。'); return; }
+  const wrapper = document.getElementById(wrapperId);
+  wrapper.innerHTML = `<iframe src="https://www.youtube.com/embed/${vid}?rel=0&modestbranding=1" allowfullscreen title="教學影片"></iframe>`;
+  // Persist in localStorage so reload keeps the video
+  localStorage.setItem('yt_' + wrapperId, vid);
+}
+
+/* ── On load: restore saved videos ── */
+['vw1','vw2','vw3'].forEach(id => {
+  const saved = localStorage.getItem('yt_' + id);
+  if (saved) {
+    const wrapper = document.getElementById(id);
+    if (wrapper && wrapper.querySelector('.video-placeholder')) {
+      wrapper.innerHTML = `<iframe src="https://www.youtube.com/embed/${saved}?rel=0&modestbranding=1" allowfullscreen title="教學影片"></iframe>`;
+    }
+  }
+});
+
+/* ── Lightbox ── */
+function openLightbox(src) {
+  document.getElementById('lightbox-img').src = src;
+  document.getElementById('lightbox').classList.add('open');
+}
+function closeLightbox() {
+  document.getElementById('lightbox').classList.remove('open');
+  document.getElementById('lightbox-img').src = '';
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
+</script>
+</body>
+</html>
